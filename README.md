@@ -1,0 +1,2 @@
+# stripMetaData
+removes image metadata
