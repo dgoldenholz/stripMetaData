@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes a zip that opens on other Macs without a security warning.
+# Makes an installer disk image that opens on other Macs without a security warning.
 # Needs an Apple Developer Program membership. See "Sharing with other Macs" in README.md.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,11 +21,23 @@ trap 'rm -rf "$work"' EXIT
 app="$work/Strip MetaData.app"
 SIGN_IDENTITY="$identity" SIGNED_COPY="$app" ./build.sh
 
-ditto -c -k --keepParent "$app" "$work/upload.zip"
-xcrun notarytool submit "$work/upload.zip" --keychain-profile "$profile" --wait | tee "$work/result.txt"
-grep -q "status: Accepted" "$work/result.txt" || { echo "Apple did not accept the app." >&2; exit 1; }
+notarize() {
+  xcrun notarytool submit "$1" --keychain-profile "$profile" --wait | tee "$work/result.txt"
+  grep -q "status: Accepted" "$work/result.txt" || { echo "Apple did not accept $1." >&2; exit 1; }
+}
 
+# The app gets its own approval, so it still opens offline once it leaves the disk image.
+ditto -c -k --keepParent "$app" "$work/upload.zip"
+notarize "$work/upload.zip"
 xcrun stapler staple "$app"
 spctl --assess --type execute --verbose "$app"
-ditto -c -k --keepParent "$app" "build/Strip MetaData.zip"
-echo "Ready to share: build/Strip MetaData.zip"
+
+APP="$app" ./make_dmg.sh
+dmg="$work/Strip MetaData.dmg"
+mv "build/Strip MetaData.dmg" "$dmg"
+codesign --timestamp --sign "$identity" "$dmg"
+notarize "$dmg"
+xcrun stapler staple "$dmg"
+spctl --assess --type open --context context:primary-signature --verbose "$dmg"
+mv "$dmg" build/
+echo "Ready to share: build/Strip MetaData.dmg"

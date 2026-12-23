@@ -23,6 +23,16 @@ Drag the app to Applications if you want to keep it there. You can also run it w
 "build/Strip MetaData.app/Contents/MacOS/StripMetaData" --cli photo.heic Vacation
 ```
 
+## Installer
+
+```
+./make_dmg.sh
+```
+
+This builds the app and packs it into `build/Strip MetaData.dmg`. Open the disk image and a window shows the app, an arrow and the Applications folder. Drag the app across and it's installed.
+
+Finder arranges that window, so the first time you run the script macOS may ask to let your terminal control Finder. Click Allow.
+
 ## What it does to each format
 
 | Format | Method |
@@ -63,9 +73,9 @@ Set it up once:
 xcrun notarytool store-credentials stripmetadata --apple-id YOU@EXAMPLE.COM --team-id TEAMID
 ```
 
-After that, `./release.sh` signs the app, sends it to Apple, waits for approval and writes `build/Strip MetaData.zip`. That zip opens normally on other Macs.
+After that, `./release.sh` signs the app, sends it to Apple, waits for approval and writes `build/Strip MetaData.dmg`. That disk image, and the app inside it, open normally on other Macs.
 
-Without a membership, the other person has two options:
+The disk image from `./make_dmg.sh` alone still triggers the warning. Without a membership, the other person has two options:
 
 - Try to open the app once, then go to System Settings, Privacy & Security, and click Open Anyway.
 - Clone this repository and run `./build.sh`. Apps built on the same Mac don't get the warning.
