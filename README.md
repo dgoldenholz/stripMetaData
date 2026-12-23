@@ -77,3 +77,7 @@ python3 Tests/test_strip.py
 ```
 
 The tests need Pillow, numpy and ffmpeg. They plant known text in the metadata and check that none of it survives, for single files, nested folders and the app's open event.
+
+## Credits
+
+The quack is a real mallard, cut from [Mallard Duck Quack Flying Away](https://freesound.org/s/456770/) by WavJunction.com on Freesound. It is in the public domain under CC0.
